@@ -1,0 +1,5 @@
+# A Host/global contribution, deliberately outside every Agent Preset.
+- insert:
+    - id: dsh-zhiliang-style
+      name: dsh-zhiliang-style
+      config: {}
