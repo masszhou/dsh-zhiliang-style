@@ -4,19 +4,19 @@
 
 ## 从 GitHub 安装和更新
 
-支持自定义插件索引和 Git 更新的 DSH Web 可以直接使用 [masszhou/dsh-zhiliang-style](https://github.com/masszhou/dsh-zhiliang-style) 作为索引源和安装源。无需 npm 发布或写入仓库的权限。
+支持自定义插件索引和 Git 更新的 DSH Web 通过[统一索引](https://github.com/masszhou/dsh-plugin-mono)发现插件，安装包仍来自本仓库。无需 npm 发布或写入仓库的权限。
 
 1. 在「插件 → 实验性插件」启用「自定义插件索引」。如果已有「发现」标签页，跳过这一步。
 2. 在「插件 → 发现 → 管理索引源」添加以下 Git 地址。DSH 从默认分支读取根目录的 `index.json`。
 
    ```text
-   git+https://github.com/masszhou/dsh-zhiliang-style.git
+   git+https://github.com/masszhou/dsh-plugin-mono.git
    ```
 
-3. 从「发现」里的「志良写作风格」卡片安装。确认安装目标是上面的 Git 仓库，地址末尾带有 `#` 和完整的 40 位提交 SHA。
+3. 从「发现」里的「志良写作风格」卡片安装。确认安装目标是 `masszhou/dsh-zhiliang-style`，地址末尾带有 `#` 和完整的 40 位提交 SHA。
 4. 新版发布后，在「发现」刷新索引。卡片和版本列表会显示「更新 / Update」。核对仓库和目标版本后确认。按 DSH 提示决定是否需要重启。
 
-**已有安装**　如果来源是 `link:`、本地目录、分支或标签，DSH 无法原地更新。先确认「发现」能读取上面的索引，保留本地自定义内容，再从「已安装」移除原安装，按第 3 步安装一次。已固定到同一仓库完整提交的旧版可以直接更新。当前版本已经是最新时，没有更新按钮。
+**已有安装**　已从本仓库的单插件索引安装固定提交时，添加统一索引后可以移除旧索引源，无需重装。如果来源是 `link:`、本地目录、分支或标签，DSH 无法原地更新。先确认「发现」能读取上面的索引，保留本地自定义内容，再从「已安装」移除原安装，按第 3 步安装一次。已固定到同一仓库完整提交的旧版可以直接更新。当前版本已经是最新时，没有更新按钮。
 
 **2.0.0 变更**　插件忽略旧的 `config.file`，只加载插件自带的 `zhiliang-style.md`。自定义文件不会自动迁移。不要把个人敏感信息提交到公开仓库。
 
@@ -59,4 +59,4 @@ DSH_CHECKOUT="$HOME/devel/deepseek-harness-privacy" node --test
 node scripts/market-index.js
 ```
 
-单独提交生成的 `index.json`，把两个提交一起推送到 `main`。索引固定到前一个插件提交，以便 DSH 校验来源、版本和提交。后续只改提示词也要提高版本号，DSH 才能提供更新。
+单独提交生成的 `index.json`，把两个提交一起推送到 `main`。索引固定到前一个插件提交，以便 DSH 校验来源、版本和提交。后续只改提示词也要提高版本号，DSH 才能提供更新。最后将同一插件提交写入[统一索引的发布清单](https://github.com/masszhou/dsh-plugin-mono/blob/main/releases.json)，按该仓库说明生成、验证并发布索引。
