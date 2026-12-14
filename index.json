@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "title": "Zhiliang Style",
+  "plugins": [
+    {
+      "name": "dsh-zhiliang-style",
+      "title": {
+        "en": "Zhiliang writing style",
+        "zh": "志良写作风格"
+      },
+      "description": {
+        "en": "Defaults to concise Simplified Chinese and adapts explanations to the task, audience and requested format.",
+        "zh": "默认用简体中文简洁回答，按任务、读者和指定格式调整讲解方式。"
+      },
+      "homepage": "https://github.com/masszhou/dsh-zhiliang-style",
+      "repository": {
+        "url": "https://github.com/masszhou/dsh-zhiliang-style"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldyaXRpbmcgc3R5bGUiPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMTg1YzUyIi8+CiAgPHBhdGggZD0iTTE4IDE0aDIybDggOHYyOEgxOHoiIGZpbGw9IiNmZmY5ZTgiLz4KICA8cGF0aCBkPSJNNDAgMTR2MTBoOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODliOGE3IiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMjUgMjloMTVNMjUgMzZoMTVNMjUgNDNoOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTg1YzUyIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K",
+      "versions": [
+        {
+          "version": "2.0.0",
+          "publishTimestamp": 1797242743,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/masszhou/dsh-zhiliang-style.git",
+            "commit": "4ceb1cc4431a174b85cbb51c68e5e61d47c4a451"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-alpha.2"
+          }
+        }
+      ]
+    }
+  ]
+}
