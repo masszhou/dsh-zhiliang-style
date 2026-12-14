@@ -1,80 +1,62 @@
 # dsh-zhiliang-style
 
-将 [zhiliang-style.md](<./zhiliang-style.md>) 原样注册为全局 System Prompt Section `user:zl-style`，order 为 `10160`。
+这个 DSH 插件把 [zhiliang-style.md](./zhiliang-style.md) 注册成全局 System Prompt Section。默认用简体中文交流。用户指定的语言、读者、项目规范和接口格式决定实际输出。插件不修改 Preset，不调用模型，也不自行检查更新。
 
-## 工作原理
+## 从 GitHub 安装和更新
 
-1. [cordis.patch.yml](<./cordis.patch.yml>) 在全局 composition 插入唯一 row `dsh-zhiliang-style`，不修改任何 Preset。
-2. [index.js](<./index.js>) 声明 `inject = ['systemPrompt']`，用 `import.meta.url` 定位插件目录。
-3. 插件每次激活读取一次文件，保留原文，用 `interpolate: false` 禁止 `{{…}}` 插值。
-4. 文件缺失、不可读或为空白时，插件记录一条含完整路径和原因的 error，不注册 Section，也不因读取失败抛出异常。
-5. `section()` 提供 Cordis effect 清理，插件返回其原始 disposer；停用或卸载后新组装结果不再包含该 Section。
+支持自定义插件索引和 Git 更新的 DSH Web 可以直接使用 [masszhou/dsh-zhiliang-style](https://github.com/masszhou/dsh-zhiliang-style) 作为索引源和安装源。无需 npm 发布或写入仓库的权限。
 
-不修改 Harness Identity、Persona 或 Tool Guidance。不实现 File Watcher，不调用模型，也不改变模型设置、认证或已有 Preset。
+1. 在「插件 → 实验性插件」启用「自定义插件索引」。如果已有「发现」标签页，跳过这一步。
+2. 在「插件 → 发现 → 管理索引源」添加以下 Git 地址。DSH 从默认分支读取根目录的 `index.json`。
 
-## 兼容性与限制
+   ```text
+   git+https://github.com/masszhou/dsh-zhiliang-style.git
+   ```
 
-检查基于本地 DSH `0.2.2-alpha.2`、Node `25.4.0`。依赖 `PromptSection.interpolate: false` API；不支持缺少该字段的旧版 DSH，也不提供旧版插值回退。
+3. 从「发现」里的「志良写作风格」卡片安装。确认安装目标是上面的 Git 仓库，地址末尾带有 `#` 和完整的 40 位提交 SHA。
+4. 新版发布后，在「发现」刷新索引。卡片和版本列表会显示「更新 / Update」。核对仓库和目标版本后确认。按 DSH 提示决定是否需要重启。
 
-当前 shipped Preset 是 `standard`、`ptc`、`minimal`、`cordis`。创造模式（Creator mode）的实际 ID 是 `cordis`，不是 `creation`。本次按用户确认使用 `cordis` 验收。
+**已有安装**　如果来源是 `link:`、本地目录、分支或标签，DSH 无法原地更新。先确认「发现」能读取上面的索引，保留本地自定义内容，再从「已安装」移除原安装，按第 3 步安装一次。已固定到同一仓库完整提交的旧版可以直接更新。当前版本已经是最新时，没有更新按钮。
 
-- `standard`、`ptc`、`cordis`：全局 Section 参与组装。
-- `minimal`：Persona 使用 `complete: true`，DSH 在组装后强制只保留完整 Persona，因此不包含本 Section。
-- 其他 `complete: true` Preset 有同样限制；本插件不会绕过该语义。
-- `10160` 位于当前 Web surface `10100` 与 Persona suffix `10200` 之间。本地源码没有占用该 order；未来其他外部插件可选用相同 order（DSH 会按名称排序）。
-- System Prompt 是给模型的指令，不保证每次生成都完全遵循；正向/负向回答效果需重启后人工验证。
+**2.0.0 变更**　插件忽略旧的 `config.file`，只加载插件自带的 `zhiliang-style.md`。自定义文件不会自动迁移。不要把个人敏感信息提交到公开仓库。
 
-## 安装
+## 加载行为
 
-仅在隔离验证全部通过后执行：
+[cordis.patch.yml](./cordis.patch.yml) 在 Host 全局插入一个插件实例。[index.js](./index.js) 在每次激活时读取一次 Markdown，用 `interpolate: false` 保留字面量。注册的 Section 名为 `user:zl-style`，顺序为 `10160`，位于 Web surface 和 Persona suffix 之间。DSH 渲染时可去掉首尾空白。
 
-```bash
-cd ~/devel/deepseek-harness
-pnpm dsh plugin --profile web add "link:$HOME/devel/dsh-plugins/dsh-zhiliang-style"
+- 文件缺失、不可读、为空白、为符号链接或非普通文件时，记录一条错误并跳过注册。
+- 子 Scope 继承全局偏好。使用 `complete: true` 的 Persona（如 `minimal`）只保留自己的完整提示词。
+- 插件直接返回 Cordis 的 disposer。停用后新组装的提示词不含此 Section。已有会话历史不会清除。
+- 仅修改 Markdown 不会触发重读。开发时可以用 `link:` 安装本地目录，修改后重启 Host 并用新会话验收。
+
+## 测试与发布
+
+在插件目录用 Node.js 24.9+ 执行独立测试。
+
+```sh
+node --test
 ```
 
-由用户手动重启现有 `dsh web`。本项目不会启动替代服务器或重启当前服务。Profile HMR 可能提前加载新 row，但以手动重启后的验证为准。
+指定已构建的 DSH Privacy Fork 目录，额外运行 Cordis 和 System Prompt 集成测试。
 
-## 可选配置
-
-默认文件为插件目录内的 [zhiliang-style.md](<./zhiliang-style.md>)。`config.file` 支持绝对文件系统路径；相对路径以插件目录为基准，不以会话工作目录为基准。不展开 `~` 或环境变量。该值应为字符串。
-
-例如，通过另一个自有 bundle 的 patch 覆盖本 row（用 `dsh plugin` 安装该 bundle，不手改 DSH_HOME）：
-
-```yaml
-- id: dsh-zhiliang-style
-  name: dsh-zhiliang-style
-  config:
-    file: /absolute/path/to/style.md
+```sh
+DSH_CHECKOUT="$HOME/devel/deepseek-harness-privacy" node --test
 ```
 
-读取文件时只用 `trim()` 判断空白，注册时不裁剪原文。
+提示词组装测试不能保证模型遵循偏好。可用新会话检查以下行为。
 
-## 修改 Prompt 与升级
+| 请求 | 预期 |
+| --- | --- |
+| 只输出一封给德国同事的德语邀请邮件 | 正文用德语，无中文前言 |
+| 只返回 JSON 对象，键为 status，值为 ok | 可直接解析，无代码围栏 |
+| MCP 是什么 | 直接解释，省略无关公式和 HTML |
+| 用 PyTorch 解释 PPO Clipping 的直觉、公式和实现 | 符号与例子对应，给出实现细节 |
+| 没有基准数据时估计加速比 | 说明缺失的证据和估算前提 |
 
-修改 [zhiliang-style.md](<./zhiliang-style.md>) 后，手动重启 DSH，让插件重新读取文件；不需要重新安装 link 包。没有 File Watcher，单纯保存文件不会更新当前进程内的 Section。建议用新会话验收；既有历史消息不会因卸载或改文案自动清除。
+发布时先提高 `package.json` 的版本并提交通过测试的插件。随后运行以下命令，从该提交生成只列出最新版本的索引。
 
-升级插件代码后仍使用同一路径，重新执行安装命令（如需更新版本号先更新包），再手动重启 DSH，以避免 Node 模块缓存继续使用旧代码：
-
-```bash
-cd ~/devel/deepseek-harness
-pnpm dsh plugin --profile web add "link:$HOME/devel/dsh-plugins/dsh-zhiliang-style"
+```sh
+node scripts/market-index.js
 ```
 
-## 卸载
-
-```bash
-cd ~/devel/deepseek-harness
-pnpm dsh plugin --profile web remove dsh-zhiliang-style
-```
-
-用户手动重启后确认新的 Prompt 组装没有 `user:zl-style`。卸载不删除插件源码或 Prompt 文件，不清理无关旧包。
-
-## 重启后人工测试
-
-- 正向：请解释 PPO Clipping 的直觉、数学公式和 PyTorch 实现细节。
-- 负向：PyTorch 2.x 中 `torch.compile` 的默认 backend 是什么？（应直接回答，不使用三段结构。）
-
-## 展示资源
-
-提供中英文 metadata 和原创 [icon.svg](<./icon.svg>)；SVG 仅由矩形和路径组成，无外部资源。无第三方 Prompt 插件、运行依赖或安装脚本。界面实际图标显示需在用户重启后检查。
+单独提交生成的 `index.json`，把两个提交一起推送到 `main`。索引固定到前一个插件提交，以便 DSH 校验来源、版本和提交。后续只改提示词也要提高版本号，DSH 才能提供更新。

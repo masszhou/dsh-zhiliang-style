@@ -1,8 +1,13 @@
 {
   "name": "dsh-zhiliang-style",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Adds a global, literal Chinese language and explanation-style system prompt section.",
+  "description": "Default communication and explanation preferences for Zhiliang in DSH.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masszhou/dsh-zhiliang-style.git"
+  },
+  "homepage": "https://github.com/masszhou/dsh-zhiliang-style",
   "type": "module",
   "exports": {
     ".": "./index.js",

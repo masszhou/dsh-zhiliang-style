@@ -1,26 +1,26 @@
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { constants, lstatSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'dsh-zhiliang-style'
 export const inject = ['systemPrompt']
 
-const pluginDirectory = dirname(fileURLToPath(import.meta.url))
+const file = fileURLToPath(new URL('./zhiliang-style.md', import.meta.url))
 
-/** Read once per activation; relative overrides are anchored to this plugin. */
-export function apply(ctx, config = {}) {
-  const file = resolve(pluginDirectory, config.file ?? 'zhiliang-style.md')
+export function apply(ctx) {
   let text
   try {
-    text = readFileSync(file, 'utf8')
-    if (text.trim().length === 0) throw new Error('prompt file is empty or contains only whitespace')
+    if (!lstatSync(file).isFile()) throw new Error('expected a regular file')
+    text = readFileSync(file, {
+      encoding: 'utf8',
+      flag: constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0),
+    })
+    if (!text.trim()) throw new Error('prompt file is empty or contains only whitespace')
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error)
     ctx.logger.error(`${name}: cannot load prompt ${JSON.stringify(file)}: ${reason}; section user:zl-style not registered`)
     return
   }
 
-  // section() owns a Cordis effect; return its exact disposer, never wrap it.
   return ctx.systemPrompt.section({
     name: 'user:zl-style',
     order: 10160,

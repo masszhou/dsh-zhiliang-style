@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Zhiliang writing style",
-    "description": "Adds global Chinese language, concise writing, and concept-explanation rules without changing persona or tool guidance."
+    "description": "Defaults to concise Simplified Chinese and adapts explanations to the task, audience and requested format."
   }
 }
